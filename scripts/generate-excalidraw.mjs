@@ -185,18 +185,61 @@ export async function generateAnalisis({ plan, outputPath }) {
   const colRight = 760;
   const colWidth = 640;
 
-  // Col izq: Top hooks
+  // Col izq: Top hooks con thumbnail
   elements.push(textEl('TOP 5 HOOKS', colLeft, y, { fontSize: 12, color: '#888' }));
   const topHooks = (plan.tiktokAll || []).slice(0, 5);
+  const thumbW = 100;
+  const thumbH = 178; // ratio TikTok 9:16
+  const thumbGap = 18;
+  const textX = colLeft + thumbW + 16;
+  const textWidth = colWidth - thumbW - 16;
   let hookY = y + 22;
-  topHooks.forEach((h, i) => {
+
+  for (let i = 0; i < topHooks.length; i++) {
+    const h = topHooks[i];
     const views = formatNum(h.views);
-    const hookText = wrap(h.hook || h.text || '', 70);
-    elements.push(textEl(`${i + 1}. ${views} views`, colLeft, hookY, { fontSize: 13, color: '#0066cc', link: h.url }));
-    hookY += 20;
-    elements.push(textEl(`"${hookText}"`, colLeft + 14, hookY, { fontSize: 14, color: '#222', width: colWidth - 14 }));
-    hookY += hookText.split('\n').length * 18 + 16;
-  });
+    const likes = formatNum(h.likes);
+
+    // Thumbnail
+    const coverUrl = h.videoCoverUrl;
+    if (coverUrl) {
+      try {
+        const fileId = await addImageToFiles(files, { imageUrl: coverUrl });
+        elements.push(imageEl(colLeft, hookY, thumbW, thumbH, fileId));
+      } catch (e) {
+        console.error(`[Thumb ${i}] fail: ${e.message}`);
+        elements.push(rectEl(colLeft, hookY, thumbW, thumbH, { bg: '#eee' }));
+        elements.push(textEl('sin thumb', colLeft + 18, hookY + thumbH / 2 - 6, { fontSize: 10, color: '#999' }));
+      }
+    } else {
+      elements.push(rectEl(colLeft, hookY, thumbW, thumbH, { bg: '#eee' }));
+    }
+
+    // Número + views (link al TikTok)
+    elements.push(textEl(`${i + 1}. ${views} views`, textX, hookY, {
+      fontSize: 14, color: '#0066cc', link: h.url
+    }));
+    // Likes pequeño al lado
+    elements.push(textEl(`· ${likes} likes`, textX + 110, hookY + 2, {
+      fontSize: 11, color: '#888'
+    }));
+
+    // Hook text
+    const hookText = wrap(h.hook || h.text || '', 42);
+    elements.push(textEl(`"${hookText}"`, textX, hookY + 24, {
+      fontSize: 14, color: '#111', width: textWidth
+    }));
+
+    // Autor
+    if (h.author || h.authorName) {
+      const lines = hookText.split('\n').length;
+      elements.push(textEl(`@${h.author || h.authorName}`, textX, hookY + 24 + lines * 18 + 8, {
+        fontSize: 11, color: '#888'
+      }));
+    }
+
+    hookY += thumbH + thumbGap;
+  }
   const leftEndY = hookY;
 
   // Col der: Patron dominante

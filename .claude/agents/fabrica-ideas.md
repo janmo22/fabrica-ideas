@@ -121,7 +121,7 @@ Crea `output/<slug>/plan.json` con la siguiente estructura:
     }
   ],
   "pins": [...array completo de 12 pins de raw-pinterest.json...],
-  "tiktokAll": [{ "url": "...", "hook": "...", "views": ..., "likes": ... }, ...]
+  "tiktokAll": [{ "url": "...", "hook": "...", "views": ..., "likes": ..., "author": "...", "videoCoverUrl": "https://..." }, ...]
 }
 ```
 
