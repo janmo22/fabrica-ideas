@@ -1,0 +1,15 @@
+{
+  "name": "fabrica-ideas",
+  "version": "0.1.0",
+  "description": "Agente Claude Code: genera moodboard + storyboard + guion viral a partir de una idea de campana. Apify TikTok + Pinterest + Excalidraw.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "tiktok": "node --env-file=.env scripts/apify-tiktok.mjs",
+    "pinterest": "node --env-file=.env scripts/apify-pinterest.mjs",
+    "generate": "node scripts/generate-excalidraw.mjs"
+  }
+}

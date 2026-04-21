@@ -1,0 +1,17 @@
+{
+  "moods": {
+    "minimal": "https://www.pinterest.com/TU_USUARIO/minimal-design/",
+    "brutalist": "https://www.pinterest.com/TU_USUARIO/brutalism/",
+    "y2k": "https://www.pinterest.com/TU_USUARIO/y2k/",
+    "claude-ui": "https://www.pinterest.com/TU_USUARIO/claude-aesthetic/"
+  },
+  "defaults": {
+    "tiktok_results": 30,
+    "pinterest_pins_total": 12,
+    "pinterest_mood_ratio": 0.6,
+    "tiktok_location": "ES",
+    "language": "es",
+    "min_scenes": 4,
+    "max_scenes": 6
+  }
+}
