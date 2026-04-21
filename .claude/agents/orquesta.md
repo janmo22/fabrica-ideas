@@ -58,40 +58,42 @@ console.log('count:',d.length,'mood:',mood,'explore:',explore,'sin_url:',bad.len
 
 ### Check 4 — plan.json
 - Existe y es JSON valido
-- Tiene: `campaign` (string), `angles` (&gt;=3), `palette` (&gt;=3), `scenes` (4-6), `pins` (12 esperados), `tiktokAll` (&gt;=15)
+- Tiene: `campaign` (string), `angles` (&gt;=3), `palette` (&gt;=3), `virals_analysis` (obj con 5 campos), `why_conclusion` (obj con 4 campos), `scenes` (4-6), `pins` (12 esperados), `tiktokAll` (&gt;=15)
 - Cada escena tiene: `title`, `duration` &gt; 0, `copy` no vacio
 - Las `referencePin` de las escenas no se repiten (idealmente)
 
 ```bash
 node -e "
 const p = require('./output/<slug>/plan.json');
-const required = ['campaign','angles','palette','scenes','pins','tiktokAll'];
+const required = ['campaign','angles','palette','virals_analysis','why_conclusion','scenes','pins','tiktokAll'];
 const missing = required.filter(k=>!p[k]);
+const va = p.virals_analysis||{};
+const vaMissing = ['estructura','tono','duracion','formato','hashtags'].filter(k=>!va[k]);
+const wc = p.why_conclusion||{};
+const wcMissing = ['promesa','deseo','formato_repetido','busqueda_real'].filter(k=>!wc[k]);
 const scenes = p.scenes||[];
 const badScenes = scenes.filter(s=>!s.title||!s.copy||!s.duration);
 const refPinIds = scenes.map(s=>s.referencePin?.id).filter(Boolean);
 const dupRefs = refPinIds.length - new Set(refPinIds).size;
-console.log('missing_top:',missing.join(',')||'none','scenes:',scenes.length,'bad_scenes:',badScenes.length,'angles:',p.angles?.length,'palette:',p.palette?.length,'pins:',p.pins?.length,'dup_refs:',dupRefs);
+console.log('missing_top:',missing.join(',')||'none','va_missing:',vaMissing.join(',')||'none','wc_missing:',wcMissing.join(',')||'none','scenes:',scenes.length,'bad_scenes:',badScenes.length,'dup_refs:',dupRefs);
 "
 ```
 
 ### Check 5 — Outputs finales
-- `moodboard.excalidraw` existe, JSON valido, `type:"excalidraw"`, `elements` &gt; 10, `files` &gt;= 5
-- `storyboard.excalidraw` existe, JSON valido, mismas props
+- `analisis.excalidraw` existe, JSON valido, `type:"excalidraw"`, `elements` &gt; 20, `files` &gt;= 8
 - `guion.md` existe y contiene secciones "Escena 1", "Escena 2", etc.
 - `referencias.md` existe y contiene "Top virales TikTok"
 
 ```bash
 node -e "
 const fs = require('fs');
-for (const name of ['moodboard','storyboard']) {
-  try {
-    const d = JSON.parse(fs.readFileSync('output/<slug>/'+name+'.excalidraw','utf8'));
-    const ok = d.type==='excalidraw' && d.elements?.length>10 && Object.keys(d.files||{}).length>=1;
-    const imgEls = d.elements.filter(e=>e.type==='image').length;
-    console.log(name+':', ok?'OK':'FAIL', 'elements:',d.elements.length,'files:',Object.keys(d.files).length,'images_el:',imgEls);
-  } catch(e) { console.log(name+': FAIL',e.message); }
-}
+try {
+  const d = JSON.parse(fs.readFileSync('output/<slug>/analisis.excalidraw','utf8'));
+  const ok = d.type==='excalidraw' && d.elements?.length>20 && Object.keys(d.files||{}).length>=8;
+  const imgEls = d.elements.filter(e=>e.type==='image').length;
+  const textEls = d.elements.filter(e=>e.type==='text').length;
+  console.log('analisis:', ok?'OK':'FAIL', 'elems:',d.elements.length,'files:',Object.keys(d.files).length,'imgs:',imgEls,'texts:',textEls);
+} catch(e) { console.log('analisis: FAIL',e.message); }
 const guion = fs.readFileSync('output/<slug>/guion.md','utf8');
 console.log('guion escenas:', (guion.match(/## Escena \d+/g)||[]).length);
 const refs = fs.readFileSync('output/<slug>/referencias.md','utf8');
@@ -106,13 +108,11 @@ console.log('referencias tiktoks:', (refs.match(/tiktok\.com/g)||[]).length);
 ```bash
 node -e "
 const fs = require('fs');
-for (const name of ['moodboard','storyboard']) {
-  const d = JSON.parse(fs.readFileSync('output/<slug>/'+name+'.excalidraw','utf8'));
-  const imgs = d.elements.filter(e=>e.type==='image');
-  const orphan = imgs.filter(i=>!d.files[i.fileId]);
-  const badData = Object.values(d.files).filter(f=>!f.dataURL||!f.dataURL.startsWith('data:image/'));
-  console.log(name+' orphans:',orphan.length,'bad_dataURL:',badData.length);
-}
+const d = JSON.parse(fs.readFileSync('output/<slug>/analisis.excalidraw','utf8'));
+const imgs = d.elements.filter(e=>e.type==='image');
+const orphan = imgs.filter(i=>!d.files[i.fileId]);
+const badData = Object.values(d.files).filter(f=>!f.dataURL||!f.dataURL.startsWith('data:image/'));
+console.log('analisis orphans:',orphan.length,'bad_dataURL:',badData.length);
 "
 ```
 
@@ -126,19 +126,20 @@ FABRICA DE IDEAS — Reporte orquesta
 Campana: <titulo>
 Directorio: output/<slug>/
 
-  Check                          Resultado
-  ─────────────────────────────────────────
-  1. Credenciales                [OK/FAIL]
-  2. TikTok scraping (N items)   [OK/WARN/FAIL]
-  3. Pinterest scraping (N pins) [OK/WARN/FAIL]
-  4. plan.json estructura        [OK/FAIL]
-  5. Outputs finales (4 archivos) [OK/FAIL]
-  6. Integridad imagenes         [OK/FAIL]
+  Check                              Resultado
+  ─────────────────────────────────────────────
+  1. Credenciales                    [OK/FAIL]
+  2. TikTok scraping (N items)       [OK/WARN/FAIL]
+  3. Pinterest scraping (N pins)     [OK/WARN/FAIL]
+  4. plan.json (+analisis+conclusion) [OK/FAIL]
+  5. Outputs: analisis + 2 md        [OK/FAIL]
+  6. Integridad imagenes             [OK/FAIL]
 
 Total duracion video: Ns | Escenas: N | Angulos: N
 TikTok top 1: <views> views — "<hook>..."
+Busqueda real: "<why_conclusion.busqueda_real>"
 
-Siguiente paso: Abre moodboard.excalidraw en https://excalidraw.com
+Siguiente paso: Abre analisis.excalidraw en https://excalidraw.com
 ```
 
 Si algun check dio FAIL, di exactamente que archivo y que campo fallo. No sugieras fix automatico a menos que el usuario lo pida.

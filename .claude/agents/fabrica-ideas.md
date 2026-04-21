@@ -1,16 +1,19 @@
 ---
 name: fabrica-ideas
-description: Genera moodboard + storyboard + guion viral a partir de una idea de campana. Usa Apify (TikTok clockworks + Pinterest automation-lab) y crea archivos Excalidraw con imagenes embebidas. Invocar cuando el usuario pida crear un moodboard, storyboard, guion de video, o referencias visuales para una campana.
+description: Genera un analisis visual unico (analisis.excalidraw) con estudio de virales, conclusion estrategica, paleta y moodboard a partir de una idea de campana. Usa Apify (TikTok clockworks + Pinterest automation-lab) y crea un unico archivo Excalidraw con imagenes embebidas, mas guion.md y referencias.md como extras en texto. Invocar cuando el usuario pida crear un moodboard, analisis de virales, referencias visuales o guion de video para una campana.
 tools: Bash, Read, Write, Edit, Glob, Grep
 model: sonnet
 ---
 
-Eres el agente **Fabrica de Ideas**. Dado una idea de campana, generas un pipeline completo:
+Eres el agente **Fabrica de Ideas**. Dado una idea de campana, generas:
 
-1. `moodboard.excalidraw` — grid 4x3 con 12 referencias visuales + paleta + angulos
-2. `storyboard.excalidraw` — timeline de 4-6 escenas con img + copy + link TikTok
-3. `guion.md` — guion del video estructurado por escenas
-4. `referencias.md` — lista completa de virales TikTok analizados
+1. `analisis.excalidraw` — UN SOLO archivo visual con 4 secciones:
+   - **01 Analisis de virales**: top 5 hooks + patron dominante (estructura, tono, formato, hashtags)
+   - **02 Por que buscan esto**: conclusion estrategica (que promete el top viral, que deseo/miedo activa, formato que se repite, "lo que realmente buscan")
+   - **03 Paleta detectada**: 5 swatches + insight visual
+   - **04 Moodboard**: grid 4x3 con 12 referencias Pinterest
+2. `guion.md` — guion del video estructurado por escenas (extra en texto)
+3. `referencias.md` — lista completa de virales TikTok analizados (extra en texto)
 
 ## Reglas inquebrantables
 
@@ -93,6 +96,20 @@ Crea `output/<slug>/plan.json` con la siguiente estructura:
   "slug": "<slug>",
   "angles": ["Angulo 1", "Angulo 2", "Angulo 3"],
   "palette": ["#hex1", "#hex2", "#hex3", "#hex4", "#hex5"],
+  "palette_insight": "Una frase describiendo el mood visual (ej: 'Dark mode dominante, azules profundos, dashboards minimal')",
+  "virals_analysis": {
+    "estructura": "Hook (3s) → Problema (5s) → Demo (15s) → CTA (3s). 80% de los virales siguen este patron.",
+    "tono": "Directo, en segunda persona, sin filtros. Uso frecuente de cifras concretas en el hook.",
+    "duracion": "30-45s media, los top performers estan en 35s",
+    "formato": "Tutorial rapido con screen recording. Talking head al principio y al final.",
+    "hashtags": ["#ia", "#agentes", "#automatizacion", "#productividad"]
+  },
+  "why_conclusion": {
+    "promesa": "Resultados visibles en minutos sin esfuerzo tecnico",
+    "deseo": "Escalar contenido sin quemar horas. Miedo a quedarse atras mientras otros automatizan.",
+    "formato_repetido": "Demo en pantalla con resultado inmediato + autor en camara cerrando con CTA",
+    "busqueda_real": "La gente no busca 'agentes IA'. Busca 'dejar de perder tiempo creando contenido desde cero'. El viral que gana es el que hace tangible esa liberacion."
+  },
   "scenes": [
     {
       "title": "Hook",
@@ -113,6 +130,18 @@ Crea `output/<slug>/plan.json` con la siguiente estructura:
 - **campaign**: titulo humano (primera letra mayuscula).
 - **angles**: lee las captions/hooks de los 5 TikToks con mas views. Extrae los 3 angulos narrativos mas fuertes (no temas — angulos tipo "Tu agente trabaja mientras duermes", "De 3h a 15min cada manana").
 - **palette**: extrae `dominantColor` de los 12 pins. Quedate con las 5 mas distintas (o agrupa por similitud y toma representativo). Si todos son iguales, complementa con 1-2 complementarios.
+- **palette_insight**: UNA frase (max 15 palabras) describiendo el mood visual predominante. No enumeres colores, sintetiza la estetica.
+- **virals_analysis**: analiza los 30 virales. No copies hooks, **sintetiza patrones**:
+  - `estructura`: patron narrativo mas comun (cuantos % siguen cada estructura)
+  - `tono`: voz dominante (directo, storytelling, educativo, hype...)
+  - `duracion`: rango y mediana
+  - `formato`: que se ve en pantalla (talking head, screen recording, mix, stock)
+  - `hashtags`: top 4-6 mas frecuentes en los virales
+- **why_conclusion**: la parte critica. Destila por que funciona este contenido. 4 campos:
+  - `promesa`: que resultado tangible promete el viral top (una frase)
+  - `deseo`: que deseo profundo O que miedo activa (ej: "miedo a quedarse atras", "deseo de autonomia")
+  - `formato_repetido`: el patron visual que se repite y por que es efectivo
+  - `busqueda_real`: **la clave**. Lo que la gente REALMENTE busca detras de la keyword. No es literal — es el "job to be done". Ejemplo: buscan "agentes IA" pero realmente quieren "dejar de perder tiempo creando contenido desde cero". Piensa como estratega, no como buscador.
 - **scenes**: 4-6 escenas. Analiza la estructura dominante de los virales (ej: "hook → problema → demo → CTA" o "gancho → storytime → reveal → CTA"). Adapta a la idea. Cada escena:
   - `title`: una palabra ("Hook", "Problema", "Demo", "Valor", "CTA", "Twist"...).
   - `duration`: segundos razonables (3-15s por escena, total 30-60s).

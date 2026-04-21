@@ -2,10 +2,13 @@
 
 Agente de Claude Code que, dada una idea de campana, genera:
 
-- **moodboard.excalidraw** — grid 4x3 de 12 referencias visuales de Pinterest + paleta + angulos
-- **storyboard.excalidraw** — timeline de 4-6 escenas con imagen, copy, duracion y link al TikTok viral de referencia
-- **guion.md** — guion completo del video
-- **referencias.md** — top virales de TikTok analizados
+- **analisis.excalidraw** — UN solo archivo visual con 4 secciones:
+  1. Analisis de virales (top hooks + patron dominante: estructura, tono, formato, hashtags)
+  2. Por que buscan esto (conclusion estrategica: promesa, deseo/miedo, busqueda real)
+  3. Paleta detectada + insight visual
+  4. Moodboard: grid 4x3 con 12 referencias Pinterest embebidas
+- **guion.md** — guion del video estructurado por escenas (extra en texto)
+- **referencias.md** — top virales TikTok analizados con links (extra en texto)
 
 Usa **Apify** (TikTok + Pinterest), **Claude Code** (subagents) y **Excalidraw** (archivos con imagenes embebidas).
 
